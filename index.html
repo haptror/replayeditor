@@ -318,12 +318,12 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
       if (v !== "") obj[fields[i][0]] = v;
       else delete obj[fields[i][0]];
     }
+    obj.rxn = obj.mn || "";
+    obj.rxa = obj.ma || "";
     state.version = $("f-version").value.trim() || "49";
-    state.mapid = $("f-mapid").value.trim() || "0";
+    state.mapid = "0";
     state.mode = $("f-mode").value.trim() || "b";
-    var midNum = Number(state.mapid);
-    if (state.mapid !== "" && !isNaN(midNum) && midNum > 0) obj.mid = midNum;
-    else delete obj.mid;
+    obj.mid = 0;
 
     var rows = $("players").querySelectorAll("fieldset.player");
     for (var j = 0; j < rows.length; j++) {

@@ -51,13 +51,17 @@ assert.equal(rows.length, 1, "one player row");
 assert.equal(rows[0].querySelector(".p-name").value, "Fracturae");
 assert.equal(rows[0].querySelector(".p-lvl").value, "122");
 
-// 2. untouched encode syncs mapid -> mid, otherwise identical
+// 2. untouched encode forces mapid/mid to 0 and copies based-on from mn/ma
 $("encodeBtn").onclick();
 const round = sandbox.ReplayEditor.decode($("output").value);
-assert.equal(round.mid, 308681, "mid synced from mapid");
+assert.equal(round.mid, 0, "mid forced to 0");
+assert.equal(round.rxn, round.mn, "rxn = mn");
+assert.equal(round.rxa, round.ma, "rxa = ma");
 const stripped = { ...round };
 delete stripped.mid;
-assert.equal(JSON.stringify(stripped), JSON.stringify(sandbox.ReplayEditor.decode(captured.replaydata)), "round-trip identical apart from mid");
+delete stripped.rxn;
+delete stripped.rxa;
+assert.equal(JSON.stringify(stripped), JSON.stringify(sandbox.ReplayEditor.decode(captured.replaydata)), "round-trip identical apart from mid/rxn/rxa");
 assert.match($("status").textContent, /self-check decode OK/);
 
 // 3. edit name, level, avatar, map name
@@ -71,7 +75,10 @@ $("f-mn").value = "Edited Map";
 $("encodeBtn").onclick();
 const edited = sandbox.ReplayEditor.decode($("output").value);
 assert.equal(edited.mn, "Edited Map");
-assert.equal(edited.mid, 308681);
+assert.equal(edited.ma, "The _ Llama");
+assert.equal(edited.mid, 0);
+assert.equal(edited.rxn, "Edited Map");
+assert.equal(edited.rxa, "The _ Llama");
 assert.equal(edited.playerArray[0].userName, "Tester");
 assert.equal(edited.playerArray[0].level, 7);
 assert.equal(edited.playerArray[0].avatar.bc, 255);
