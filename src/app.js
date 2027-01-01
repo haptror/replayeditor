@@ -90,8 +90,6 @@
     $("json").value = JSON.stringify(r, null, 2);
     $("f-mn").value = r.mn || "";
     $("f-ma").value = r.ma || "";
-    $("f-rxn").value = r.rxn || "";
-    $("f-rxa").value = r.rxa || "";
     $("f-version").value = state.version || "49";
     $("f-mapid").value = state.mapid != null ? state.mapid : "0";
     $("f-mode").value = state.mode || "b";
@@ -136,7 +134,7 @@
     try { obj = JSON.parse($("json").value); }
     catch (e) { status("JSON error: " + e.message); return null; }
 
-    var fields = [["mn", "f-mn"], ["ma", "f-ma"], ["rxn", "f-rxn"], ["rxa", "f-rxa"]];
+    var fields = [["mn", "f-mn"], ["ma", "f-ma"]];
     for (var i = 0; i < fields.length; i++) {
       var v = $(fields[i][1]).value;
       if (v !== "") obj[fields[i][0]] = v;
