@@ -10,7 +10,9 @@ class El {
   constructor(tag) { this.tag = tag; this.children = []; this.className = ""; this.attrs = {}; this._value = ""; this.hidden = false; this._text = ""; }
   set value(v) { this._value = String(v); }
   get value() { return this._value; }
-  appendChild(c) { this.children.push(c); return c; }
+  appendChild(c) { c.parent = this; this.children.push(c); return c; }
+  remove() { if (this.parent) this.parent.children = this.parent.children.filter(x => x !== this); }
+  submit() { submittedForms.push(this); }
   setAttribute(k, v) { this.attrs[k] = v; }
   getAttribute(k) { return this.attrs[k]; }
   set textContent(v) { this._text = v; this.children = []; }
@@ -26,14 +28,14 @@ const ids = {};
 const document = {
   getElementById: id => ids[id] || (ids[id] = new El("div")),
   createElement: tag => new El(tag),
+  body: new El("body"),
   addEventListener: (ev, cb) => { if (ev === "DOMContentLoaded") cb(); }
 };
-let fetchCalls = [];
+let submittedForms = [];
 const sandbox = {
   console, URLSearchParams, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView,
   document, navigator: { clipboard: { writeText: () => Promise.resolve() } },
-  confirm: () => true,
-  fetch: (url, opts) => { fetchCalls.push({ url, opts }); return Promise.resolve({ status: 200, text: () => Promise.resolve('{"r":"success"}') }); }
+  confirm: () => true
 };
 sandbox.window = sandbox;
 sandbox.self = sandbox;
@@ -103,28 +105,24 @@ $("encodeBtn").onclick();
 assert.match($("status").textContent, /avatar JSON error/);
 rows[0].querySelector(".p-avatar").value = JSON.stringify(av);
 
-// 5. submit posts form-encoded body to replay_submit.php
-fetchCalls = [];
+// 5. submit posts a form in a new tab to replay_submit.php (no CORS)
+submittedForms = [];
 $("encodeSubmitBtn").onclick();
-assert.equal(fetchCalls.length, 1);
-assert.equal(fetchCalls[0].url, "https://bonk2.io/scripts/replay_submit.php");
-assert.equal(fetchCalls[0].opts.method, "POST");
-assert.equal(fetchCalls[0].opts.mode, undefined, "normal CORS fetch, not no-cors");
-const body = new URLSearchParams(fetchCalls[0].opts.body);
-assert.equal(body.get("version"), "49");
-assert.equal(body.get("mapid"), "0");
-assert.equal(body.get("mode"), "b");
-assert.equal(body.get("replaydata"), $("output").value);
-assert.ok(fetchCalls[0].opts.body.includes("replaydata="));
-const wait = () => new Promise(r => setTimeout(r, 0));
-await wait();
-assert.match($("status").textContent, /Bonk replied \(200\): \{"r":"success"\}/);
+assert.equal(submittedForms.length, 1);
+const form = submittedForms[0];
+assert.equal(form.action, "https://bonk2.io/scripts/replay_submit.php");
+assert.equal(form.method, "POST");
+assert.equal(form.target, "_blank");
+const fields = Object.fromEntries(form.children.map(c => [c.name, c.value]));
+assert.equal(fields.version, "49");
+assert.equal(fields.mapid, "0");
+assert.equal(fields.mode, "b");
+assert.equal(fields.replaydata, $("output").value);
+assert.equal(document.body.children.length, 0, "form removed after submit");
+assert.match($("status").textContent, /new tab/);
 
-// 6. unreadable reply (CORS block) says it may have been sent; no retry
-fetchCalls = [];
-sandbox.fetch = (url, opts) => { fetchCalls.push({ url, opts }); return Promise.reject(new Error("Failed to fetch")); };
+// 6. Submit to Bonk button uses the same path
+submittedForms = [];
 $("submitBtn").onclick();
-await wait();
-assert.equal(fetchCalls.length, 1, "no automatic retry");
-assert.match($("status").textContent, /may still have been sent/);
+assert.equal(submittedForms.length, 1);
 console.log("all assertions passed");

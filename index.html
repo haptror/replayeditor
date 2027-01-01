@@ -59,7 +59,7 @@
       <button id="copyData" class="alt">Copy replaydata</button>
       <button id="copyBody" class="alt">Copy form body</button>
     </div>
-    <p>Submit posts the encoded replay to <code>https://bonk2.io/scripts/replay_submit.php</code> (fields <code>version</code>, <code>replaydata</code>, <code>mapid</code>, <code>mode</code>). If the page reports no readable reply (cross-origin), the submit may still have been sent — check before retrying, or copy the form body into a DevTools <code>fetch</code> on bonk.io.</p>
+    <p>Submit posts the encoded replay to <code>https://bonk2.io/scripts/replay_submit.php</code> (fields <code>version</code>, <code>replaydata</code>, <code>mapid</code>, <code>mode</code>). Submit opens Bonk's reply in a new tab (form POST, so cross-origin rules don't hide it). Copy form body remains available for a DevTools <code>fetch</code> on bonk.io.</p>
   </div>
   <div id="status" role="status"></div>
   <p style="font-size:12px;color:#7c8598">Bundled libraries: <a href="vendor/LICENSE-ByteBuffer.txt">ByteBuffer.js</a>, <a href="vendor/LICENSE-PSON.txt">PSON</a>, <a href="vendor/LICENSE-lz-string.txt">lz-string</a> (licenses in <code>vendor/</code>).</p>
@@ -378,24 +378,23 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
     var msg = "Submit this replay to Bonk?\nversion=" + state.version + ", mapid=" + state.mapid + ", mode=" + state.mode +
       "\nIf accepted it becomes publicly visible in Bonk's main-menu replay rotation.";
     if (!window.confirm(msg)) { status("Submit cancelled."); return; }
-    status("Submitting...");
-    var body = new URLSearchParams({
-      version: state.version,
-      replaydata: rd,
-      mapid: state.mapid,
-      mode: state.mode
-    }).toString();
-    fetch("https://bonk2.io/scripts/replay_submit.php", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: body
-    }).then(function (res) {
-      return res.text().then(function (text) {
-        status("Bonk replied (" + res.status + "): " + text);
-      });
-    }).catch(function (e) {
-      status("No readable reply (" + e.message + "). The submit may still have been sent — check before retrying.");
+    // Form navigation in a new tab is not subject to CORS, so Bonk's reply is visible there.
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = "https://bonk2.io/scripts/replay_submit.php";
+    form.target = "_blank";
+    var fields = { version: state.version, replaydata: rd, mapid: state.mapid, mode: state.mode };
+    Object.keys(fields).forEach(function (k) {
+      var input = document.createElement("input");
+      input.type = "hidden";
+      input.name = k;
+      input.value = fields[k];
+      form.appendChild(input);
     });
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+    status("Submit opened in a new tab — Bonk's reply is shown there.");
   }
 
   function download(name, text) {

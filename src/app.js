@@ -200,24 +200,23 @@
     var msg = "Submit this replay to Bonk?\nversion=" + state.version + ", mapid=" + state.mapid + ", mode=" + state.mode +
       "\nIf accepted it becomes publicly visible in Bonk's main-menu replay rotation.";
     if (!window.confirm(msg)) { status("Submit cancelled."); return; }
-    status("Submitting...");
-    var body = new URLSearchParams({
-      version: state.version,
-      replaydata: rd,
-      mapid: state.mapid,
-      mode: state.mode
-    }).toString();
-    fetch("https://bonk2.io/scripts/replay_submit.php", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: body
-    }).then(function (res) {
-      return res.text().then(function (text) {
-        status("Bonk replied (" + res.status + "): " + text);
-      });
-    }).catch(function (e) {
-      status("No readable reply (" + e.message + "). The submit may still have been sent — check before retrying.");
+    // Form navigation in a new tab is not subject to CORS, so Bonk's reply is visible there.
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = "https://bonk2.io/scripts/replay_submit.php";
+    form.target = "_blank";
+    var fields = { version: state.version, replaydata: rd, mapid: state.mapid, mode: state.mode };
+    Object.keys(fields).forEach(function (k) {
+      var input = document.createElement("input");
+      input.type = "hidden";
+      input.name = k;
+      input.value = fields[k];
+      form.appendChild(input);
     });
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+    status("Submit opened in a new tab — Bonk's reply is shown there.");
   }
 
   function download(name, text) {
