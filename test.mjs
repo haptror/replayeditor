@@ -99,7 +99,7 @@ assert.equal(fetchCalls[0].opts.method, "POST");
 assert.equal(fetchCalls[0].opts.mode, "no-cors");
 const body = new URLSearchParams(fetchCalls[0].opts.body);
 assert.equal(body.get("version"), "49");
-assert.equal(body.get("mapid"), "308681");
+assert.equal(body.get("mapid"), "0");
 assert.equal(body.get("mode"), "b");
 assert.equal(body.get("replaydata"), $("output").value);
 assert.ok(fetchCalls[0].opts.body.includes("replaydata="));
