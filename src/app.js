@@ -142,6 +142,15 @@
     }
     obj.rxn = obj.mn || "";
     obj.rxa = obj.ma || "";
+    if (obj.startingState && obj.startingState.mm) {
+      var mm = obj.startingState.mm;
+      mm.n = obj.mn || "";
+      mm.a = obj.ma || "";
+      if ("dbid" in mm) mm.dbid = 0;
+      if ("rxid" in mm) mm.rxid = 0;
+      mm.rxn = obj.rxn;
+      mm.rxa = obj.rxa;
+    }
     state.version = $("f-version").value.trim() || "49";
     state.mapid = "0";
     state.mode = $("f-mode").value.trim() || "b";
