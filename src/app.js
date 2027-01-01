@@ -150,6 +150,7 @@
       if ("rxid" in mm) mm.rxid = 0;
       mm.rxn = obj.rxn;
       mm.rxa = obj.rxa;
+      if (Array.isArray(mm.cr)) mm.cr = obj.ma ? [obj.ma] : [];
     }
     state.version = $("f-version").value.trim() || "49";
     state.mapid = "0";
