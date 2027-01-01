@@ -33,7 +33,7 @@ const sandbox = {
   console, URLSearchParams, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView,
   document, navigator: { clipboard: { writeText: () => Promise.resolve() } },
   confirm: () => true,
-  fetch: (url, opts) => { fetchCalls.push({ url, opts }); return Promise.resolve({}); }
+  fetch: (url, opts) => { fetchCalls.push({ url, opts }); return Promise.resolve({ status: 200, text: () => Promise.resolve('{"r":"success"}') }); }
 };
 sandbox.window = sandbox;
 sandbox.self = sandbox;
@@ -109,11 +109,22 @@ $("encodeSubmitBtn").onclick();
 assert.equal(fetchCalls.length, 1);
 assert.equal(fetchCalls[0].url, "https://bonk2.io/scripts/replay_submit.php");
 assert.equal(fetchCalls[0].opts.method, "POST");
-assert.equal(fetchCalls[0].opts.mode, "no-cors");
+assert.equal(fetchCalls[0].opts.mode, undefined, "normal CORS fetch, not no-cors");
 const body = new URLSearchParams(fetchCalls[0].opts.body);
 assert.equal(body.get("version"), "49");
 assert.equal(body.get("mapid"), "0");
 assert.equal(body.get("mode"), "b");
 assert.equal(body.get("replaydata"), $("output").value);
 assert.ok(fetchCalls[0].opts.body.includes("replaydata="));
+const wait = () => new Promise(r => setTimeout(r, 0));
+await wait();
+assert.match($("status").textContent, /Bonk replied \(200\): \{"r":"success"\}/);
+
+// 6. unreadable reply (CORS block) says it may have been sent; no retry
+fetchCalls = [];
+sandbox.fetch = (url, opts) => { fetchCalls.push({ url, opts }); return Promise.reject(new Error("Failed to fetch")); };
+$("submitBtn").onclick();
+await wait();
+assert.equal(fetchCalls.length, 1, "no automatic retry");
+assert.match($("status").textContent, /may still have been sent/);
 console.log("all assertions passed");

@@ -209,13 +209,14 @@
     }).toString();
     fetch("https://bonk2.io/scripts/replay_submit.php", {
       method: "POST",
-      mode: "no-cors",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: body
-    }).then(function () {
-      status("Submit request sent. This page cannot read Bonk's reply (cross-origin); if the replay does not appear, use Copy form body in DevTools on bonk.io.");
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        status("Bonk replied (" + res.status + "): " + text);
+      });
     }).catch(function (e) {
-      status("Submit failed: " + e.message);
+      status("No readable reply (" + e.message + "). The submit may still have been sent — check before retrying.");
     });
   }
 
