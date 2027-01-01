@@ -80,7 +80,7 @@ rows[0].querySelector(".p-avatar").value = JSON.stringify(av);
 
 // 5. submit posts form-encoded body to replay_submit.php
 fetchCalls = [];
-$("submitBtn").onclick();
+$("encodeSubmitBtn").onclick();
 assert.equal(fetchCalls.length, 1);
 assert.equal(fetchCalls[0].url, "https://bonk2.io/scripts/replay_submit.php");
 assert.equal(fetchCalls[0].opts.method, "POST");

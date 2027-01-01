@@ -228,6 +228,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     $("decodeBtn").onclick = loadInput;
     $("encodeBtn").onclick = runEncode;
+    $("encodeSubmitBtn").onclick = submitReplay;
     $("submitBtn").onclick = submitReplay;
     $("downloadJson").onclick = function () {
       download("bonk-replay-edited.json", JSON.stringify({
