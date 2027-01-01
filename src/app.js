@@ -92,7 +92,6 @@
     $("f-ma").value = r.ma || "";
     $("f-rxn").value = r.rxn || "";
     $("f-rxa").value = r.rxa || "";
-    $("f-mid").value = r.mid != null ? r.mid : "";
     $("f-version").value = state.version || "49";
     $("f-mapid").value = state.mapid != null ? state.mapid : "0";
     $("f-mode").value = state.mode || "b";
@@ -143,12 +142,12 @@
       if (v !== "") obj[fields[i][0]] = v;
       else delete obj[fields[i][0]];
     }
-    var mid = $("f-mid").value.trim();
-    if (mid !== "" && !isNaN(Number(mid))) obj.mid = Number(mid);
-    else delete obj.mid;
     state.version = $("f-version").value.trim() || "49";
     state.mapid = $("f-mapid").value.trim() || "0";
     state.mode = $("f-mode").value.trim() || "b";
+    var midNum = Number(state.mapid);
+    if (state.mapid !== "" && !isNaN(midNum) && midNum > 0) obj.mid = midNum;
+    else delete obj.mid;
 
     var rows = $("players").querySelectorAll("fieldset.player");
     for (var j = 0; j < rows.length; j++) {
