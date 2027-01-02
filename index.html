@@ -5,25 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bonk Replay Editor</title>
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; padding: 16px; background: #11131a; color: #d7dce8; font: 14px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+  :root {
+    color-scheme: dark;
+    --base: #1e1e2e; --mantle: #181825; --crust: #11111b;
+    --surface0: #313244; --surface1: #45475a;
+    --overlay1: #7f849c; --subtext1: #bac2de; --text: #cdd6f4;
+    --mauve: #cba6f7; --green: #a6e3a1; --red: #f38ba8;
+  }
+  body { margin: 0; padding: 16px; background: var(--base); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
   main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   h1 { font-size: 18px; margin: 0; }
-  a { color: #7ab0ff; }
-  textarea { width: 100%; box-sizing: border-box; background: #1a1e29; color: #d7dce8; border: 1px solid #343a4a; border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+  a { color: var(--mauve); }
+  textarea { width: 100%; box-sizing: border-box; background: var(--mantle); color: var(--text); border: 1px solid var(--surface1); border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
   #input { min-height: 110px; }
   #json { min-height: 260px; }
   #output { min-height: 90px; }
+  .io { display: flex; gap: 12px; align-items: stretch; }
+  .io textarea { flex: 1; min-width: 0; }
+  #drop { flex: 0 0 180px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center; padding: 12px; border: 1px dashed var(--mauve); border-radius: 6px; background: var(--mantle); color: var(--text); font-size: 13px; }
+  #drop span { color: var(--overlay1); font-size: 12px; }
+  @media (max-width: 600px) { .io { flex-direction: column; } #drop { flex: none; min-height: 80px; } }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-  label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #9aa4b8; }
-  input { background: #1a1e29; color: #d7dce8; border: 1px solid #343a4a; border-radius: 6px; padding: 6px 8px; font: 13px system-ui, sans-serif; width: 120px; }
+  label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--overlay1); }
+  input { background: var(--mantle); color: var(--text); border: 1px solid var(--surface1); border-radius: 6px; padding: 6px 8px; font: 13px system-ui, sans-serif; width: 120px; }
   input.wide { width: 200px; }
-  fieldset.player { border: 1px solid #343a4a; border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
-  fieldset.player legend { font-size: 12px; color: #9aa4b8; padding: 0 4px; }
-  button { background: #2d6cdf; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
-  button.alt { background: #2a3245; }
-  button.danger { background: #b5452f; }
-  #status { min-height: 18px; color: #9fd3a8; font-size: 13px; white-space: pre-wrap; }
+  fieldset.player { border: 1px solid var(--surface1); border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  fieldset.player legend { font-size: 12px; color: var(--overlay1); padding: 0 4px; }
+  button { background: var(--mauve); color: var(--crust); border: 0; border-radius: 6px; padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  button.alt { background: var(--surface0); color: var(--text); }
+  button.danger { background: var(--red); color: var(--crust); }
+  #status { min-height: 18px; color: var(--green); font-size: 13px; white-space: pre-wrap; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -31,7 +42,10 @@
 <main>
   <h1>Bonk Replay Editor</h1>
   <p>Paste or drop a captured replay file (JSON), a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
-  <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
+  <div class="io">
+    <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
+    <div id="drop">Drop a replay file here<span>or anywhere on the page</span></div>
+  </div>
   <div class="row"><button id="decodeBtn">Decode</button></div>
   <div id="metaBox" hidden>
     <div class="row">
@@ -62,7 +76,7 @@
     <p>Submit posts the encoded replay to <code>https://bonk2.io/scripts/replay_submit.php</code> (fields <code>version</code>, <code>replaydata</code>, <code>mapid</code>, <code>mode</code>). Submit opens Bonk's reply in a new tab (form POST, so cross-origin rules don't hide it). Copy form body remains available for a DevTools <code>fetch</code> on bonk.io.</p>
   </div>
   <div id="status" role="status"></div>
-  <p style="font-size:12px;color:#7c8598">Bundled libraries: <a href="vendor/LICENSE-ByteBuffer.txt">ByteBuffer.js</a>, <a href="vendor/LICENSE-PSON.txt">PSON</a>, <a href="vendor/LICENSE-lz-string.txt">lz-string</a> (licenses in <code>vendor/</code>).</p>
+  <p style="font-size:12px;color:var(--overlay1)">Bundled libraries: <a href="vendor/LICENSE-ByteBuffer.txt">ByteBuffer.js</a>, <a href="vendor/LICENSE-PSON.txt">PSON</a>, <a href="vendor/LICENSE-lz-string.txt">lz-string</a> (licenses in <code>vendor/</code>).</p>
 </main>
 <script>
 /*
