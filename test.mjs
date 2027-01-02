@@ -13,6 +13,7 @@ class El {
   appendChild(c) { c.parent = this; this.children.push(c); return c; }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter(x => x !== this); }
   submit() { submittedForms.push(this); }
+  get tagName() { return this.tag.toUpperCase(); }
   setAttribute(k, v) { this.attrs[k] = v; }
   getAttribute(k) { return this.attrs[k]; }
   set textContent(v) { this._text = v; this.children = []; }
@@ -25,15 +26,21 @@ class El {
 const match = (e, sel) => sel.startsWith(".") ? e.className.split(" ").includes(sel.slice(1)) : sel.split(".").every((p, i) => i === 0 ? e.tag === p : e.className.split(" ").includes(p));
 
 const ids = {};
+const listeners = {};
 const document = {
   getElementById: id => ids[id] || (ids[id] = new El("div")),
   createElement: tag => new El(tag),
   body: new El("body"),
-  addEventListener: (ev, cb) => { if (ev === "DOMContentLoaded") cb(); }
+  addEventListener: (ev, cb) => { if (ev === "DOMContentLoaded") cb(); else (listeners[ev] ||= []).push(cb); }
 };
+const fire = (ev, e) => (listeners[ev] || []).forEach(cb => cb(e));
 let submittedForms = [];
+let droppedText;
+class FileReader {
+  readAsText() { this.result = droppedText; this.onload(); }
+}
 const sandbox = {
-  console, URLSearchParams, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView,
+  console, URLSearchParams, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView, FileReader,
   document, navigator: { clipboard: { writeText: () => Promise.resolve() } },
   confirm: () => true
 };
@@ -43,7 +50,9 @@ vm.createContext(sandbox);
 for (const s of scripts) vm.runInContext(s, sandbox, { filename: "index.html" });
 
 const $ = id => document.getElementById(id);
-const captured = JSON.parse(fs.readFileSync(new URL("./tests/sample-replay.json", import.meta.url), "utf8"));
+const capturedText = fs.readFileSync(new URL("./tests/sample-replay.json", import.meta.url), "utf8");
+const captured = JSON.parse(capturedText);
+droppedText = capturedText;
 
 // 1. decode captured JSON via the UI
 $("input").value = JSON.stringify(captured);
@@ -125,4 +134,40 @@ assert.match($("status").textContent, /new tab/);
 submittedForms = [];
 $("submitBtn").onclick();
 assert.equal(submittedForms.length, 1);
+// 7. dropping a replay file loads it through the same decode path
+let prevented = 0;
+fire("drop", { preventDefault: () => { prevented++; }, target: new El("main"), dataTransfer: { types: ["Files"], files: [{ name: "replay.json" }], getData: () => "" } });
+assert.equal(prevented, 1, "file drop prevented default");
+assert.match($("status").textContent, /Decoded: /);
+assert.match($("json").value, /Fracturae/);
+assert.equal($("input").value, capturedText);
+
+// 8. dropping replay text on a textarea is left to the textarea; elsewhere it loads
+prevented = 0;
+fire("drop", { preventDefault: () => { prevented++; }, target: new El("textarea"), dataTransfer: { types: ["text/plain"], files: [], getData: () => capturedText } });
+assert.equal(prevented, 0, "textarea text drop untouched");
+$("input").value = "";
+fire("drop", { preventDefault: () => { prevented++; }, target: new El("main"), dataTransfer: { types: ["text/plain"], files: [], getData: () => capturedText } });
+assert.equal(prevented, 1, "page text drop prevented default");
+assert.equal($("input").value, capturedText);
+assert.match($("json").value, /Fracturae/);
+// 9. dropping a skin file on a player loads its avatar without touching the replay input
+const skin = { layers: [{ id: 3, scale: 1, angle: 0, x: 0, y: 0, flipX: false, flipY: false, color: 16777215 }], bc: 123456 };
+droppedText = JSON.stringify(skin);
+prevented = 0;
+fire("drop", { preventDefault: () => { prevented++; }, target: rows[0].querySelector(".p-avatar"), dataTransfer: { types: ["Files"], files: [{ name: "my.bskin" }], getData: () => "" } });
+assert.equal(prevented, 1, "skin drop prevented default");
+assert.deepEqual(JSON.parse(rows[0].querySelector(".p-avatar").value), skin);
+assert.match($("status").textContent, /Loaded skin my\.bskin onto Player 0/);
+assert.equal($("input").value, capturedText, "replay input untouched by skin drop");
+
+// 10. a skin file that is not a valid skin leaves the avatar alone with an error
+const beforeSkin = rows[0].querySelector(".p-avatar").value;
+droppedText = "{bad";
+fire("drop", { preventDefault: () => {}, target: rows[0], dataTransfer: { types: ["Files"], files: [{ name: "bad.json" }], getData: () => "" } });
+assert.match($("status").textContent, /not valid JSON/);
+droppedText = JSON.stringify({ hello: 1 });
+fire("drop", { preventDefault: () => {}, target: rows[0], dataTransfer: { types: ["Files"], files: [{ name: "nope.json" }], getData: () => "" } });
+assert.match($("status").textContent, /no layers array/);
+assert.equal(rows[0].querySelector(".p-avatar").value, beforeSkin, "avatar unchanged on bad skin");
 console.log("all assertions passed");

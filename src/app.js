@@ -232,7 +232,57 @@
     navigator.clipboard.writeText(text).then(function () { status(done); }, function (e) { status("Copy failed: " + e.message); });
   }
 
+  function playerFieldset(el) {
+    while (el) {
+      if (String(el.className || "").split(/\s+/).indexOf("player") !== -1) return el;
+      el = el.parentElement || el.parent;
+    }
+    return null;
+  }
+
+  function loadSkin(file, fs) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var skin;
+      try { skin = JSON.parse(String(reader.result)); }
+      catch (e) { status("Skin file " + file.name + " is not valid JSON: " + e.message); return; }
+      if (skin && !Array.isArray(skin.layers) && skin.skin) skin = skin.skin;
+      if (!skin || !Array.isArray(skin.layers)) { status("Skin file " + file.name + " has no layers array."); return; }
+      fs.querySelector(".p-avatar").value = JSON.stringify(skin);
+      status("Loaded skin " + file.name + " onto Player " + fs.getAttribute("data-index") + " — Encode to apply.");
+    };
+    reader.onerror = function () { status("Could not read " + file.name); };
+    reader.readAsText(file);
+  }
+
+  function wireDrop() {
+    document.addEventListener("dragover", function (e) {
+      if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1) e.preventDefault();
+    });
+    document.addEventListener("drop", function (e) {
+      var dt = e.dataTransfer;
+      if (!dt) return;
+      if (dt.files && dt.files.length) {
+        e.preventDefault();
+        var file = dt.files[0];
+        if (dt.files.length > 1) status("Multiple files dropped — using " + file.name + ".");
+        var fsEl = playerFieldset(e.target);
+        if (fsEl) { loadSkin(file, fsEl); return; }
+        var reader = new FileReader();
+        reader.onload = function () { $("input").value = String(reader.result); loadInput(); };
+        reader.onerror = function () { status("Could not read " + file.name); };
+        reader.readAsText(file);
+        return;
+      }
+      var t = e.target;
+      if (t && (String(t.tagName).toUpperCase() === "TEXTAREA" || String(t.tagName).toUpperCase() === "INPUT" || t.isContentEditable)) return;
+      var text = dt.getData && dt.getData("text/plain");
+      if (text) { e.preventDefault(); $("input").value = text; loadInput(); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    wireDrop();
     $("decodeBtn").onclick = loadInput;
     $("encodeBtn").onclick = runEncode;
     $("encodeSubmitBtn").onclick = submitReplay;

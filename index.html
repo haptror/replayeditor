@@ -30,7 +30,7 @@
 <body>
 <main>
   <h1>Bonk Replay Editor</h1>
-  <p>Paste a captured replay JSON, a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
+  <p>Paste or drop a captured replay file (JSON), a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
   <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
   <div class="row"><button id="decodeBtn">Decode</button></div>
   <div id="metaBox" hidden>
@@ -44,7 +44,7 @@
       <label>mode <input id="f-mode"></label>
     </div>
     <h2 style="font-size:14px;margin:14px 0 0">Players</h2>
-    <p style="margin:4px 0">Edit name (max 25 chars), level, and avatar (full JSON of <code>avatar</code>: <code>layers</code> + <code>bc</code>). Fields override the JSON below on Encode.</p>
+    <p style="margin:4px 0">Edit name (max 25 chars), level, and avatar (full JSON of <code>avatar</code>: <code>layers</code> + <code>bc</code>). Drop a skin file (JSON) onto a player to load its avatar. Fields override the JSON below on Encode.</p>
     <div id="players"></div>
     <p style="margin:12px 0 4px">Advanced: edit the full decoded <code>replay</code> object (don't break JSON).</p>
     <textarea id="json" spellcheck="false"></textarea>
@@ -410,7 +410,57 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
     navigator.clipboard.writeText(text).then(function () { status(done); }, function (e) { status("Copy failed: " + e.message); });
   }
 
+  function playerFieldset(el) {
+    while (el) {
+      if (String(el.className || "").split(/\s+/).indexOf("player") !== -1) return el;
+      el = el.parentElement || el.parent;
+    }
+    return null;
+  }
+
+  function loadSkin(file, fs) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var skin;
+      try { skin = JSON.parse(String(reader.result)); }
+      catch (e) { status("Skin file " + file.name + " is not valid JSON: " + e.message); return; }
+      if (skin && !Array.isArray(skin.layers) && skin.skin) skin = skin.skin;
+      if (!skin || !Array.isArray(skin.layers)) { status("Skin file " + file.name + " has no layers array."); return; }
+      fs.querySelector(".p-avatar").value = JSON.stringify(skin);
+      status("Loaded skin " + file.name + " onto Player " + fs.getAttribute("data-index") + " — Encode to apply.");
+    };
+    reader.onerror = function () { status("Could not read " + file.name); };
+    reader.readAsText(file);
+  }
+
+  function wireDrop() {
+    document.addEventListener("dragover", function (e) {
+      if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1) e.preventDefault();
+    });
+    document.addEventListener("drop", function (e) {
+      var dt = e.dataTransfer;
+      if (!dt) return;
+      if (dt.files && dt.files.length) {
+        e.preventDefault();
+        var file = dt.files[0];
+        if (dt.files.length > 1) status("Multiple files dropped — using " + file.name + ".");
+        var fsEl = playerFieldset(e.target);
+        if (fsEl) { loadSkin(file, fsEl); return; }
+        var reader = new FileReader();
+        reader.onload = function () { $("input").value = String(reader.result); loadInput(); };
+        reader.onerror = function () { status("Could not read " + file.name); };
+        reader.readAsText(file);
+        return;
+      }
+      var t = e.target;
+      if (t && (String(t.tagName).toUpperCase() === "TEXTAREA" || String(t.tagName).toUpperCase() === "INPUT" || t.isContentEditable)) return;
+      var text = dt.getData && dt.getData("text/plain");
+      if (text) { e.preventDefault(); $("input").value = text; loadInput(); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    wireDrop();
     $("decodeBtn").onclick = loadInput;
     $("encodeBtn").onclick = runEncode;
     $("encodeSubmitBtn").onclick = submitReplay;

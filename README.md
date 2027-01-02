@@ -27,6 +27,8 @@ bun test.mjs
 
 ## Input
 
+- Paste into the textarea, or drop a replay file (or replay text) anywhere on the page
+- Drop a skin JSON file (`layers` + `bc`) onto a player fieldset to load it as that player's avatar
 - Captured replay JSON: `{ capturedAt, version, mapid, mode, replaydata }`
 - Decoded JSON: `{ _meta: { version, mapid, mode }, replay: {...} }`
 - Raw `replaydata` string

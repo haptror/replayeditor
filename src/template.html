@@ -30,7 +30,7 @@
 <body>
 <main>
   <h1>Bonk Replay Editor</h1>
-  <p>Paste a captured replay JSON, a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
+  <p>Paste or drop a captured replay file (JSON), a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
   <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
   <div class="row"><button id="decodeBtn">Decode</button></div>
   <div id="metaBox" hidden>
@@ -44,7 +44,7 @@
       <label>mode <input id="f-mode"></label>
     </div>
     <h2 style="font-size:14px;margin:14px 0 0">Players</h2>
-    <p style="margin:4px 0">Edit name (max 25 chars), level, and avatar (full JSON of <code>avatar</code>: <code>layers</code> + <code>bc</code>). Fields override the JSON below on Encode.</p>
+    <p style="margin:4px 0">Edit name (max 25 chars), level, and avatar (full JSON of <code>avatar</code>: <code>layers</code> + <code>bc</code>). Drop a skin file (JSON) onto a player to load its avatar. Fields override the JSON below on Encode.</p>
     <div id="players"></div>
     <p style="margin:12px 0 4px">Advanced: edit the full decoded <code>replay</code> object (don't break JSON).</p>
     <textarea id="json" spellcheck="false"></textarea>
