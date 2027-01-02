@@ -16,7 +16,7 @@
   main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   h1 { font-size: 18px; margin: 0; }
   a { color: var(--mauve); }
-  textarea { width: 100%; box-sizing: border-box; background: var(--mantle); color: var(--text); border: 1px solid var(--surface1); border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+  textarea { display: block; width: 100%; box-sizing: border-box; background: var(--mantle); color: var(--text); border: 1px solid var(--surface1); border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
   #input { min-height: 110px; }
   #json { min-height: 260px; }
   #output { min-height: 90px; }
@@ -31,7 +31,7 @@
   input.wide { width: 200px; }
   fieldset.player { border: 1px solid var(--surface1); border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
   fieldset.player legend { font-size: 12px; color: var(--overlay1); padding: 0 4px; }
-  button { background: var(--mauve); color: var(--crust); border: 0; border-radius: 6px; padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  button { background: var(--mauve); color: var(--crust); border: 0; border-radius: 6px; height: 32px; padding: 0 14px; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; }
   button.alt { background: var(--surface0); color: var(--text); }
   button.danger { background: var(--red); color: var(--crust); }
   #status { min-height: 18px; color: var(--green); font-size: 13px; white-space: pre-wrap; }
@@ -42,11 +42,13 @@
 <main>
   <h1>Bonk Replay Editor</h1>
   <p>Paste or drop a captured replay file (JSON), a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
-  <div class="io">
-    <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
-    <div id="drop" class="drop">Drop a replay file here<span>or anywhere on the page</span></div>
+  <div>
+    <div class="io">
+      <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
+      <div id="drop" class="drop">Drop a replay file here<span>or anywhere on the page</span></div>
+    </div>
+    <div class="row" style="margin-top:9px"><button id="decodeBtn">Decode</button></div>
   </div>
-  <div class="row"><button id="decodeBtn">Decode</button></div>
   <div id="metaBox" hidden>
     <div class="row">
       <label>Map name <input id="f-mn" class="wide" maxlength="29"></label>
@@ -62,12 +64,12 @@
     <div id="players"></div>
     <p style="margin:12px 0 4px">Advanced: edit the full decoded <code>replay</code> object (don't break JSON).</p>
     <textarea id="json" spellcheck="false"></textarea>
-    <div class="row" style="margin-top:8px"><button id="encodeBtn">Encode</button><button id="encodeSubmitBtn" class="danger">Encode &amp; Submit</button></div>
+    <div class="row" style="margin-top:9px"><button id="encodeBtn">Encode</button><button id="encodeSubmitBtn" class="danger">Encode &amp; Submit</button></div>
   </div>
   <div id="outBox" hidden>
     <p>Encoded <code>replaydata</code>:</p>
     <textarea id="output" spellcheck="false"></textarea>
-    <div class="row">
+    <div class="row" style="margin-top:9px">
       <button id="submitBtn" class="danger">Submit to Bonk</button>
       <button id="downloadJson" class="alt">Download .json</button>
       <button id="copyData" class="alt">Copy replaydata</button>
@@ -263,6 +265,9 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
     var drop = document.createElement("div");
     drop.className = "drop skin-drop";
     drop.textContent = "Drop skin file here";
+    var dropHint = document.createElement("span");
+    dropHint.textContent = "or anywhere in the player box";
+    drop.appendChild(dropHint);
     skinRow.appendChild(drop);
     avLab.appendChild(skinRow);
     fs.appendChild(avLab);

@@ -71,6 +71,9 @@
     var drop = document.createElement("div");
     drop.className = "drop skin-drop";
     drop.textContent = "Drop skin file here";
+    var dropHint = document.createElement("span");
+    dropHint.textContent = "or anywhere in the player box";
+    drop.appendChild(dropHint);
     skinRow.appendChild(drop);
     avLab.appendChild(skinRow);
     fs.appendChild(avLab);
