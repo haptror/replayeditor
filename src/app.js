@@ -65,7 +65,14 @@
     av.spellcheck = false;
     av.rows = 3;
     av.value = p.avatar ? JSON.stringify(p.avatar) : "";
-    avLab.appendChild(av);
+    var skinRow = document.createElement("div");
+    skinRow.className = "io";
+    skinRow.appendChild(av);
+    var drop = document.createElement("div");
+    drop.className = "drop skin-drop";
+    drop.textContent = "Drop skin file here";
+    skinRow.appendChild(drop);
+    avLab.appendChild(skinRow);
     fs.appendChild(avLab);
     return fs;
   }

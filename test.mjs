@@ -61,6 +61,7 @@ const rows = $("players").querySelectorAll("fieldset.player");
 assert.equal(rows.length, 1, "one player row");
 assert.equal(rows[0].querySelector(".p-name").value, "Fracturae");
 assert.equal(rows[0].querySelector(".p-lvl").value, "122");
+assert.match(rows[0].querySelector(".skin-drop").textContent, /Drop skin file here/);
 
 // 2. untouched encode forces mapid/mid to 0 and copies based-on from mn/ma
 $("encodeBtn").onclick();

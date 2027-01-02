@@ -22,9 +22,9 @@
   #output { min-height: 90px; }
   .io { display: flex; gap: 12px; align-items: stretch; }
   .io textarea { flex: 1; min-width: 0; }
-  #drop { flex: 0 0 180px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center; padding: 12px; border: 1px dashed var(--mauve); border-radius: 6px; background: var(--mantle); color: var(--text); font-size: 13px; }
-  #drop span { color: var(--overlay1); font-size: 12px; }
-  @media (max-width: 600px) { .io { flex-direction: column; } #drop { flex: none; min-height: 80px; } }
+  .drop { flex: 0 0 180px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center; padding: 12px; border: 1px dashed var(--mauve); border-radius: 6px; background: var(--mantle); color: var(--text); font-size: 13px; }
+  .drop span { color: var(--overlay1); font-size: 12px; }
+  @media (max-width: 600px) { .io { flex-direction: column; } .drop { flex: none; min-height: 80px; } }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
   label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--overlay1); }
   input { background: var(--mantle); color: var(--text); border: 1px solid var(--surface1); border-radius: 6px; padding: 6px 8px; font: 13px system-ui, sans-serif; width: 120px; }
@@ -44,7 +44,7 @@
   <p>Paste or drop a captured replay file (JSON), a decoded JSON, or a raw <code>replaydata</code> string, decode, edit, then encode. Everything runs locally in this page; nothing is sent anywhere until you press Submit.</p>
   <div class="io">
     <textarea id="input" placeholder="Paste { replaydata: ... } JSON or raw replaydata string"></textarea>
-    <div id="drop">Drop a replay file here<span>or anywhere on the page</span></div>
+    <div id="drop" class="drop">Drop a replay file here<span>or anywhere on the page</span></div>
   </div>
   <div class="row"><button id="decodeBtn">Decode</button></div>
   <div id="metaBox" hidden>
